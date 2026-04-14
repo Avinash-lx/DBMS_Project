@@ -1,0 +1,1316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Disaster Management System - Admin Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: #f5f7fa;
+            color: #333;
+            min-height: 100vh;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 1rem 2rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .header h1 {
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .header nav {
+            display: flex;
+            gap: 2rem;
+            margin-top: 1rem;
+        }
+
+        .header nav a {
+            color: rgba(255,255,255,0.8);
+            text-decoration: none;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            transition: all 0.3s;
+        }
+
+        .header nav a:hover,
+        .header nav a.active {
+            color: white;
+            background: rgba(255,255,255,0.1);
+        }
+
+        /* Container */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            transition: transform 0.2s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .stat-card.critical { border-left: 4px solid #dc3545; }
+        .stat-card.warning { border-left: 4px solid #ffc107; }
+        .stat-card.success { border-left: 4px solid #28a745; }
+        .stat-card.info { border-left: 4px solid #17a2b8; }
+
+        .stat-card h3 {
+            font-size: 0.875rem;
+            color: #6c757d;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .stat-card .value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-top: 0.5rem;
+            color: #333;
+        }
+
+        .stat-card.critical .value { color: #dc3545; }
+        .stat-card.warning .value { color: #ffc107; }
+        .stat-card.success .value { color: #28a745; }
+
+        .stat-card .trend {
+            font-size: 0.875rem;
+            color: #6c757d;
+            margin-top: 0.5rem;
+        }
+
+        /* Section */
+        .section {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            margin-bottom: 2rem;
+            overflow: hidden;
+        }
+
+        .section-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid #e9ecef;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .section-header h2 {
+            font-size: 1.25rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* Tables */
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        th {
+            background: #f8f9fa;
+            font-weight: 600;
+            font-size: 0.875rem;
+            color: #495057;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        tr:hover {
+            background: #f8f9fa;
+        }
+
+        /* Status Badges */
+        .badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .badge-pending { background: #fff3cd; color: #856404; }
+        .badge-assigned { background: #d1ecf1; color: #0c5460; }
+        .badge-progress { background: #cce5ff; color: #004085; }
+        .badge-completed { background: #d4edda; color: #155724; }
+        .badge-critical { background: #f8d7da; color: #721c24; }
+        .badge-high { background: #ffe5cc; color: #7c3a00; }
+        .badge-medium { background: #fff3cd; color: #856404; }
+        .badge-available { background: #d4edda; color: #155724; }
+        .badge-busy { background: #f8d7da; color: #721c24; }
+
+        /* Buttons */
+        .btn {
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: #2a5298;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #1e3c72;
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-sm {
+            padding: 0.375rem 0.75rem;
+            font-size: 0.8125rem;
+        }
+
+        /* Modal */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal {
+            background: white;
+            border-radius: 12px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+
+        .modal-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid #e9ecef;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-body {
+            padding: 1.5rem;
+        }
+
+        .modal-footer {
+            padding: 1.5rem;
+            border-top: 1px solid #e9ecef;
+            display: flex;
+            justify-content: flex-end;
+            gap: 0.75rem;
+        }
+
+        /* Forms */
+        .form-group {
+            margin-bottom: 1.25rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            font-size: 0.875rem;
+            color: #495057;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #ced4da;
+            border-radius: 6px;
+            font-size: 0.9375rem;
+            transition: border-color 0.2s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #2a5298;
+            box-shadow: 0 0 0 3px rgba(42,82,152,0.1);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid #e9ecef;
+            background: #f8f9fa;
+        }
+
+        .tab {
+            padding: 1rem 1.5rem;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            transition: all 0.2s;
+            font-weight: 500;
+        }
+
+        .tab:hover {
+            background: #e9ecef;
+        }
+
+        .tab.active {
+            color: #2a5298;
+            border-bottom-color: #2a5298;
+            background: white;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Alert */
+        .alert {
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .alert-danger {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header nav {
+                flex-wrap: wrap;
+                gap: 1rem;
+            }
+            
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Icons */
+        .icon {
+            font-size: 1.25em;
+        }
+
+        /* Animations */
+        @keyframes slideIn {
+            from { transform: translateX(-20px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        @keyframes shimmer {
+            0% { background-position: -1000px 0; }
+            100% { background-position: 1000px 0; }
+        }
+
+        .animate-slide-in {
+            animation: slideIn 0.3s ease-out;
+        }
+
+        .animate-fade-in {
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .animate-pulse {
+            animation: pulse 2s infinite;
+        }
+
+        /* Search Bar */
+        .search-container {
+            position: relative;
+            margin-bottom: 1rem;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 0.75rem 1rem 0.75rem 2.5rem;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 0.9375rem;
+            transition: all 0.3s;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: #2a5298;
+            box-shadow: 0 0 0 3px rgba(42,82,152,0.1);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 0.75rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #999;
+        }
+
+        /* Notification Toast */
+        .toast-container {
+            position: fixed;
+            top: 1rem;
+            right: 1rem;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .toast {
+            background: white;
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            min-width: 300px;
+            animation: slideIn 0.3s ease-out;
+            border-left: 4px solid;
+        }
+
+        .toast.success { border-left-color: #28a745; }
+        .toast.error { border-left-color: #dc3545; }
+        .toast.warning { border-left-color: #ffc107; }
+        .toast.info { border-left-color: #17a2b8; }
+
+        /* Interactive Cards */
+        .stat-card {
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+            transition: left 0.5s;
+        }
+
+        .stat-card:hover::before {
+            left: 100%;
+        }
+
+        /* Live Indicator */
+        .live-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.875rem;
+            color: #28a745;
+        }
+
+        .live-dot {
+            width: 8px;
+            height: 8px;
+            background: #28a745;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        /* Progress Ring */
+        .progress-ring {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .progress-ring svg {
+            transform: rotate(-90deg);
+        }
+
+        .progress-ring-circle {
+            transition: stroke-dashoffset 0.5s;
+        }
+
+        /* Collapsible Sections */
+        .collapsible {
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .collapsible-content {
+            max-height: 1000px;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out;
+        }
+
+        .collapsible-content.collapsed {
+            max-height: 0;
+        }
+
+        /* Hover Effects */
+        .hover-lift {
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .hover-lift:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+
+        /* Skeleton Loading */
+        .skeleton {
+            background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+            background-size: 1000px 100%;
+            animation: shimmer 2s infinite;
+            border-radius: 4px;
+        }
+
+        /* Loading */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Enhanced Button Effects */
+        .btn {
+            position: relative;
+            overflow: hidden;
+            transform: translateY(0);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .btn:active::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .btn:active {
+            transform: translateY(0) scale(0.98);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        /* Ripple Effect */
+        .ripple {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.6);
+            transform: scale(0);
+            animation: ripple-animation 0.6s linear;
+            pointer-events: none;
+        }
+
+        @keyframes ripple-animation {
+            to {
+                transform: scale(4);
+                opacity: 0;
+            }
+        }
+
+        /* Loading Button State */
+        .btn-loading {
+            pointer-events: none;
+            color: transparent !important;
+        }
+
+        .btn-loading::after {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            top: 50%;
+            left: 50%;
+            margin-left: -10px;
+            margin-top: -10px;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 0.8s linear infinite;
+        }
+
+        /* Enhanced Select Dropdown */
+        select {
+            cursor: pointer;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23666' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 0.75rem center;
+            padding-right: 2rem;
+            appearance: none;
+            transition: all 0.2s;
+        }
+
+        select:hover {
+            border-color: #2a5298;
+            box-shadow: 0 0 0 3px rgba(42,82,152,0.1);
+        }
+
+        select:focus {
+            outline: none;
+            border-color: #2a5298;
+            box-shadow: 0 0 0 3px rgba(42,82,152,0.2);
+        }
+
+        /* Enhanced Table Row Hover */
+        tbody tr {
+            transition: all 0.2s ease;
+            border-left: 3px solid transparent;
+        }
+
+        tbody tr:hover {
+            background: linear-gradient(90deg, #f8f9fa 0%, #e9ecef 100%);
+            border-left-color: #2a5298;
+            transform: scale(1.002);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            z-index: 10;
+            position: relative;
+        }
+
+        /* Checkbox and Radio Enhancement */
+        input[type="checkbox"],
+        input[type="radio"] {
+            cursor: pointer;
+            width: 18px;
+            height: 18px;
+            accent-color: #2a5298;
+            transition: transform 0.2s;
+        }
+
+        input[type="checkbox"]:hover,
+        input[type="radio"]:hover {
+            transform: scale(1.1);
+        }
+
+        /* Enhanced Modal */
+        .modal-overlay {
+            transition: opacity 0.3s ease;
+        }
+
+        .modal {
+            transform: scale(0.9) translateY(20px);
+            opacity: 0;
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .modal-overlay.active .modal {
+            transform: scale(1) translateY(0);
+            opacity: 1;
+        }
+
+        /* Focus Ring for Accessibility */
+        *:focus-visible {
+            outline: 2px solid #2a5298;
+            outline-offset: 2px;
+        }
+
+        /* Button Variants with Enhanced Effects */
+        .btn-primary {
+            background: linear-gradient(135deg, #2a5298 0%, #1e3c72 100%);
+            box-shadow: 0 2px 4px rgba(42, 82, 152, 0.3);
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            box-shadow: 0 4px 12px rgba(42, 82, 152, 0.4);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #28a745 0%, #1e7e34 100%);
+            box-shadow: 0 2px 4px rgba(40, 167, 69, 0.3);
+        }
+
+        .btn-success:hover {
+            background: linear-gradient(135deg, #1e7e34 0%, #28a745 100%);
+            box-shadow: 0 4px 12px rgba(40, 167, 69, 0.4);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #dc3545 0%, #a71d2a 100%);
+            box-shadow: 0 2px 4px rgba(220, 53, 69, 0.3);
+        }
+
+        .btn-danger:hover {
+            background: linear-gradient(135deg, #a71d2a 0%, #dc3545 100%);
+            box-shadow: 0 4px 12px rgba(220, 53, 69, 0.4);
+        }
+
+        /* Tab Navigation Enhancements */
+        .header nav a {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header nav a::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            width: 0;
+            height: 2px;
+            background: white;
+            transition: all 0.3s;
+            transform: translateX(-50%);
+        }
+
+        .header nav a:hover::after,
+        .header nav a.active::after {
+            width: 80%;
+        }
+
+        .header nav a.active {
+            background: rgba(255,255,255,0.15);
+            transform: translateY(-2px);
+        }
+
+        /* Card Interactions */
+        .stat-card,
+        .chart-card,
+        .section {
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .stat-card:hover,
+        .chart-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 24px rgba(0,0,0,0.15);
+        }
+
+        /* Input Focus Effects */
+        input:focus,
+        textarea:focus,
+        select:focus {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(42, 82, 152, 0.15);
+        }
+
+        /* Badge Interactions */
+        .badge {
+            transition: all 0.2s;
+        }
+
+        .badge:hover {
+            transform: scale(1.05);
+        }
+
+        /* Success Animation */
+        @keyframes success-pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); box-shadow: 0 0 20px rgba(40, 167, 69, 0.5); }
+            100% { transform: scale(1); }
+        }
+
+        .success-animate {
+            animation: success-pulse 0.5s ease;
+        }
+
+        /* Shake Animation for Errors */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+            20%, 40%, 60%, 80% { transform: translateX(5px); }
+        }
+
+        .shake {
+            animation: shake 0.5s ease;
+        }
+
+        /* Floating Label Effect */
+        .form-group {
+            position: relative;
+        }
+
+        .form-group input:focus + label,
+        .form-group input:not(:placeholder-shown) + label {
+            transform: translateY(-25px) scale(0.85);
+            color: #2a5298;
+        }
+
+        /* Scrollbar Styling */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #c1c1c1;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #a8a8a8;
+        }
+
+        /* Pulse Effect for Critical Items */
+        @keyframes critical-pulse {
+            0%, 100% { 
+                box-shadow: 0 0 0 0 rgba(220, 53, 69, 0.4);
+            }
+            50% { 
+                box-shadow: 0 0 0 10px rgba(220, 53, 69, 0);
+            }
+        }
+
+        .critical-pulse {
+            animation: critical-pulse 2s infinite;
+        }
+
+        /* Gradient Border Effect */
+        .gradient-border {
+            position: relative;
+            background: white;
+        }
+
+        .gradient-border::before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            background: linear-gradient(45deg, #2a5298, #28a745, #ffc107, #dc3545);
+            border-radius: 14px;
+            z-index: -1;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .gradient-border:hover::before {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Check Script -->
+    <script>
+        // Check if user is logged in
+        if (localStorage.getItem('adminLoggedIn') !== 'true') {
+            window.location.href = 'login.html';
+        }
+    </script>
+
+    <header class="header">
+        <h1>🆘 Disaster Management System</h1>
+        <div class="user-info" style="position: absolute; right: 2rem; top: 1.5rem; display: flex; align-items: center; gap: 1rem;">
+            <span style="color: rgba(255,255,255,0.9); font-size: 0.875rem;">
+                👤 <span id="admin-username">Admin</span>
+            </span>
+            <button onclick="logout()" class="btn btn-secondary" style="padding: 0.5rem 1rem; font-size: 0.875rem;">
+                Logout
+            </button>
+        </div>
+        <nav>
+            <a href="#" class="active" data-tab="dashboard">Dashboard</a>
+            <a href="#" data-tab="requests">Evacuation Requests</a>
+            <a href="#" data-tab="volunteers">Volunteers</a>
+            <a href="#" data-tab="centers">Relief Centers</a>
+            <a href="#" data-tab="assignments">Assignments</a>
+        </nav>
+    </header>
+
+    <div class="container">
+        <!-- Toast Notifications -->
+        <div class="toast-container" id="toast-container"></div>
+
+        <!-- Alert Container -->
+        <div id="alert-container"></div>
+
+        <!-- Live Status -->
+        <div style="text-align: right; margin-bottom: 1rem;">
+            <span class="live-indicator">
+                <span class="live-dot"></span>
+                Live Updates • <span id="last-updated">Just now</span>
+            </span>
+        </div>
+
+        <!-- Dashboard Tab -->
+        <div id="dashboard" class="tab-content active">
+            <!-- Statistics Cards -->
+            <div class="stats-grid">
+                <div class="stat-card critical hover-lift" onclick="filterByPriority('Critical')">
+                    <h3>⚠️ Critical Pending</h3>
+                    <div class="value" id="critical-count">0</div>
+                    <div class="trend">Immediate attention needed</div>
+                </div>
+                <div class="stat-card warning">
+                    <h3>📋 Total Pending</h3>
+                    <div class="value" id="pending-count">0</div>
+                    <div class="trend">Awaiting assignment</div>
+                </div>
+                <div class="stat-card info">
+                    <h3>🚑 Active Rescues</h3>
+                    <div class="value" id="active-count">0</div>
+                    <div class="trend">In progress now</div>
+                </div>
+                <div class="stat-card success hover-lift" onclick="filterByStatus('Completed')">
+                    <h3>✅ Completed Today</h3>
+                    <div class="value" id="completed-count">0</div>
+                    <div class="trend">Evacuations successful</div>
+                </div>
+                <div class="stat-card info">
+                    <h3>👥 Available Volunteers</h3>
+                    <div class="value" id="volunteers-count">0</div>
+                    <div class="trend">Ready to deploy</div>
+                </div>
+                <div class="stat-card warning">
+                    <h3>🏢 Centers Near Full</h3>
+                    <div class="value" id="centers-count">0</div>
+                    <div class="trend">>80% capacity</div>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="section animate-fade-in">
+                <div class="section-header collapsible" onclick="toggleSection(this)">
+                    <h2>⚡ Quick Actions <span style="float: right;">▼</span></h2>
+                </div>
+                <div class="collapsible-content">
+                <div style="padding: 1.5rem;">
+                    <button class="btn btn-primary" onclick="showNewRequestModal()">
+                        + New Evacuation Request
+                    </button>
+                    <button class="btn btn-success" onclick="showAssignModal()" style="margin-left: 0.75rem;">
+                        🚑 Assign Volunteer
+                    </button>
+                    <button class="btn btn-secondary" onclick="refreshData()" style="margin-left: 0.75rem;">
+                        🔄 Refresh Data
+                    </button>
+                </div>
+                </div>
+            </div>
+
+            <!-- Recent Activity -->
+            <div class="section animate-fade-in" style="animation-delay: 0.1s;">
+                <div class="section-header collapsible" onclick="toggleSection(this)">
+                    <h2>📊 Recent Activity <span style="float: right;">▼</span></h2>
+                </div>
+                <div class="collapsible-content">
+                <div class="table-container">
+                    <table id="recent-activity-table">
+                        <thead>
+                            <tr>
+                                <th>Time</th>
+                                <th>Request</th>
+                                <th>Person</th>
+                                <th>Action</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Data will be loaded here -->
+                        </tbody>
+                    </table>
+                </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Evacuation Requests Tab -->
+        <div id="requests" class="tab-content">
+            <div class="section">
+                <div class="section-header">
+                    <h2>📋 Evacuation Requests</h2>
+                    <div style="display: flex; gap: 0.75rem; align-items: center;">
+                        <div class="search-container" style="margin: 0; width: 250px;">
+                            <span class="search-icon">🔍</span>
+                            <input type="text" class="search-input" id="requestSearch" placeholder="Search requests..." onkeyup="searchRequests()">
+                        </div>
+                        <select id="request-filter" onchange="filterRequests()">
+                            <option value="all">All Requests</option>
+                            <option value="pending">Pending</option>
+                            <option value="assigned">Assigned</option>
+                            <option value="progress">In Progress</option>
+                            <option value="completed">Completed</option>
+                        </select>
+                        <button class="btn btn-primary btn-sm" onclick="showNewRequestModal()" style="margin-left: 0.75rem;">
+                            + New Request
+                        </button>
+                    </div>
+                </div>
+                <div class="table-container">
+                    <table id="requests-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Person</th>
+                                <th>Location</th>
+                                <th>Priority</th>
+                                <th>Disaster</th>
+                                <th>Status</th>
+                                <th>Volunteer</th>
+                                <th>Center</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Data will be loaded here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Volunteers Tab -->
+        <div id="volunteers" class="tab-content">
+            <div class="section">
+                <div class="section-header">
+                    <h2>👥 Rescue Volunteers</h2>
+                    <button class="btn btn-primary btn-sm" onclick="showNewVolunteerModal()">
+                        + Add Volunteer
+                    </button>
+                </div>
+                <div class="table-container">
+                    <table id="volunteers-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Name</th>
+                                <th>Phone</th>
+                                <th>Skills</th>
+                                <th>Experience</th>
+                                <th>Status</th>
+                                <th>Total Assignments</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Data will be loaded here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Relief Centers Tab -->
+        <div id="centers" class="tab-content">
+            <div class="section">
+                <div class="section-header">
+                    <h2>🏢 Relief Centers</h2>
+                    <button class="btn btn-primary btn-sm" onclick="showNewCenterModal()">
+                        + Add Center
+                    </button>
+                </div>
+                <div class="table-container">
+                    <table id="centers-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Name</th>
+                                <th>Location</th>
+                                <th>Total Capacity</th>
+                                <th>Available</th>
+                                <th>Occupancy %</th>
+                                <th>Facilities</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Data will be loaded here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Assignments Tab -->
+        <div id="assignments" class="tab-content">
+            <div class="section">
+                <div class="section-header">
+                    <h2>🚑 Active Assignments</h2>
+                </div>
+                <div class="table-container">
+                    <table id="assignments-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Volunteer</th>
+                                <th>Affected Person</th>
+                                <th>Location</th>
+                                <th>Relief Center</th>
+                                <th>Priority</th>
+                                <th>Assigned At</th>
+                                <th>Hours Active</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Data will be loaded here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- New Request Modal -->
+    <div id="newRequestModal" class="modal-overlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h2>🆘 New Evacuation Request</h2>
+                <button class="btn btn-secondary btn-sm" onclick="closeModal('newRequestModal')">✕</button>
+            </div>
+            <div class="modal-body">
+                <form id="newRequestForm">
+                    <h3 style="margin-bottom: 1rem; font-size: 1rem;">Affected Person Details</h3>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Full Name *</label>
+                            <input type="text" name="personName" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Phone Number *</label>
+                            <input type="tel" name="personPhone" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" name="personEmail">
+                    </div>
+                    <div class="form-group">
+                        <label>Current Location *</label>
+                        <input type="text" name="personLocation" required placeholder="Street address, City, State">
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Family Members Count</label>
+                            <input type="number" name="familyCount" value="1" min="1">
+                        </div>
+                        <div class="form-group">
+                            <label>ID Proof Number</label>
+                            <input type="text" name="idProof">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Special Needs / Medical Conditions</label>
+                        <textarea name="specialNeeds" rows="2" placeholder="Wheelchair, diabetic, pregnant, etc."></textarea>
+                    </div>
+
+                    <h3 style="margin: 1.5rem 0 1rem; font-size: 1rem;">Request Details</h3>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Disaster *</label>
+                            <select name="disasterId" required>
+                                <option value="">Select Disaster</option>
+                                <option value="1">Cyclone Vardah - Coastal Chennai</option>
+                                <option value="2">Chennai Building Fire - T. Nagar</option>
+                                <option value="3">Adyar River Flood - Adyar Basin</option>
+                                <option value="4">Chennai Earthquake - Metro Area</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Priority Level *</label>
+                            <select name="priority" required>
+                                <option value="Critical">🔴 Critical</option>
+                                <option value="High" selected>🟠 High</option>
+                                <option value="Medium">🟡 Medium</option>
+                                <option value="Low">🟢 Low</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Description / Additional Notes</label>
+                        <textarea name="description" rows="3" placeholder="Describe the situation, immediate needs, etc."></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('newRequestModal')">Cancel</button>
+                <button class="btn btn-primary" onclick="submitNewRequest()">Submit Request</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Assign Volunteer Modal -->
+    <div id="assignModal" class="modal-overlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h2>🚑 Assign Volunteer to Request</h2>
+                <button class="btn btn-secondary btn-sm" onclick="closeModal('assignModal')">✕</button>
+            </div>
+            <div class="modal-body">
+                <form id="assignForm">
+                    <div class="form-group">
+                        <label>Select Pending Request *</label>
+                        <select name="requestId" id="pendingRequestsSelect" required>
+                            <option value="">Loading...</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Select Available Volunteer *</label>
+                        <select name="volunteerId" id="availableVolunteersSelect" required>
+                            <option value="">Loading...</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Select Relief Center *</label>
+                        <select name="centerId" id="reliefCentersSelect" required>
+                            <option value="">Loading...</option>
+                        </select>
+                    </div>
+                    <div class="alert alert-danger" id="assign-error" style="display: none;"></div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('assignModal')">Cancel</button>
+                <button class="btn btn-success" onclick="submitAssignment()">Assign Volunteer</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Complete Assignment Modal -->
+    <div id="completeModal" class="modal-overlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h2>✅ Complete Evacuation</h2>
+                <button class="btn btn-secondary btn-sm" onclick="closeModal('completeModal')">✕</button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to mark this evacuation as complete?</p>
+                <div class="form-group" style="margin-top: 1rem;">
+                    <label>Completion Notes</label>
+                    <textarea id="completionNotes" rows="3" placeholder="Any notes about the evacuation..."></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('completeModal')">Cancel</button>
+                <button class="btn btn-success" onclick="confirmComplete()">Mark Complete</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
